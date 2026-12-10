@@ -28,7 +28,7 @@ The toolkit's SDK code is an operator-invoked example/identity verifier, not a p
 - Automated dependency security fixes: enabled and checked through the API. Weekly version checks are configured for Bun, GitHub Actions and Compose; no automatic merging is enabled.
 - Independent Gitleaks history and working-tree checks: supplied in CI, with full checkout history, read-only token permissions, SHA-pinned actions and no production credentials.
 - GitHub secret scanning/push protection: enabling was rejected with HTTP 422, `Secret scanning is not available for this repository`. Re-evaluate the feature after publication or an appropriate security entitlement is available. Gitleaks provides an independent check meanwhile, not equivalent push protection.
-- Private vulnerability reporting: the API returned HTTP 404 while the repository is private. GitHub documents this reporting feature for public repositories. Enable and verify it when publication is approved. A monitored fallback disclosure email is still awaiting owner confirmation; `SECURITY.md` deliberately does not invent an address.
+- Private vulnerability reporting: the API returned HTTP 404 while the repository is private. GitHub documents this reporting feature for public repositories. Enable and verify it after publication. The owner confirmed **security@idun.org** as the monitored private disclosure address, now documented in `SECURITY.md`; reporting does not depend on GitHub's public-repository feature.
 
 No repository visibility change, security-product purchase, organisation transfer or production change is included.
 
@@ -41,7 +41,8 @@ Original work is AGPL-3.0-only as requested, with the complete GNU licence, SPDX
 - [x] Complete source/history secret and sensitive-path scans; retain only this non-sensitive summary.
 - [x] Verify custom-domain configuration, type/unit tests, container persistence/recovery and proxy configuration locally.
 - [ ] Resolve the dependency advisory or obtain a documented maintainer risk assessment.
-- [ ] Confirm a monitored private disclosure fallback, and enable/test GitHub private reporting when available.
+- [x] Confirm a monitored private disclosure address: security@idun.org.
+- [ ] Enable/test optional GitHub private reporting when available after publication.
 - [ ] Re-check GitHub secret scanning/push protection availability after any approved publication.
 - [ ] Publish only after the remaining release prerequisites and security decisions are satisfied; repository is still private.
 

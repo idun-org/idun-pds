@@ -4,7 +4,9 @@
 
 Do **not** open public issues or pull requests for vulnerabilities or post secrets in discussions.
 
-For the public release, use [GitHub private vulnerability reporting](https://github.com/idun-org/idun-pds/security/advisories/new). The repository is currently private and GitHub's reporting endpoint is unavailable in this state. Maintainers must enable and verify private reporting when publication is approved. A monitored fallback disclosure email is awaiting confirmation; no unverified address is advertised here. Until that is established, do not send vulnerability details through a public channel.
+Email **[security@idun.org](mailto:security@idun.org)** for private vulnerability reports. This is the owner-confirmed monitored disclosure address for this project. Include a short non-sensitive subject and keep vulnerability details out of public issues.
+
+After public release, [GitHub private vulnerability reporting](https://github.com/idun-org/idun-pds/security/advisories/new) may also be used once maintainers enable and verify it. The repository is currently private and GitHub's reporting endpoint is unavailable in this state; email remains the private reporting route.
 
 Provide a concise description, affected revision/image, impact, safe reproduction steps and suggested mitigation. Use synthetic data and redact credentials and account contents. Do not probe a production Idun PDS or any independently operated server without its operator's authorization. No response-time commitment or bounty is offered by this policy.
 
