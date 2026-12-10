@@ -30,9 +30,10 @@ export function checkJsonBudget(value: unknown) {
   while (pending.length) {
     const item = pending.pop()!
     if (++nodes > sdkResponseLimits.nodes || item.depth > sdkResponseLimits.depth) throw new SdkResponseLimitError()
-    // The SDK may decode a signed JWT and validate its header/claims with Zod.
+    // The SDK can decode signed (three-part) and unsigned (two-part) JWTs and
+    // validate their header/claims with Zod. Include padded base64url too.
     // Count those decoded JSON containers too, using the same shared budget.
-    if (typeof item.value === 'string' && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(item.value)) {
+    if (typeof item.value === 'string' && /^[A-Za-z0-9_=-]+\.[A-Za-z0-9_=-]+(?:\.[A-Za-z0-9_=-]*)?$/.test(item.value)) {
       for (const segment of item.value.split('.').slice(0, 2)) {
         const decoded = Buffer.from(segment, 'base64url')
         decodedBytes += decoded.byteLength

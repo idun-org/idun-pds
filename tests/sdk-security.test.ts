@@ -70,8 +70,12 @@ test('bounds nested fan-out, total nodes, object width and depth independently o
 test('also bounds JWT header/claim arrays hidden inside encoded token responses', async () => {
   const segment = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
   const malicious = `${segment({ alg: 'ES256' })}.${segment({ amr: Array(10_000).fill(0) })}.synthetic`
-  const fetch = createSdkFetch(transport(async () => json({ token_type: 'DPoP', access_token: malicious })))
-  await assert.rejects(() => fetch('https://bsky.social/oauth/token', { redirect: 'error' }), SdkResponseLimitError)
+  const unsigned = `${segment({ alg: 'none' })}.${segment({ amr: Array(10_000).fill(0) })}`
+  const padded = malicious.split('.').map(part => part.padEnd(Math.ceil(part.length / 4) * 4, '=')).join('.')
+  for (const token of [malicious, unsigned, padded]) {
+    const fetch = createSdkFetch(transport(async () => json({ token_type: 'DPoP', access_token: token })))
+    await assert.rejects(() => fetch('https://bsky.social/oauth/token', { redirect: 'error' }), SdkResponseLimitError)
+  }
   const ordinary = `${segment({ alg: 'ES256' })}.${segment({ sub: 'did:plc:z72i7hdynmk6r22z27h6tvur', aud: ['https://bsky.social'], amr: ['pwd'] })}.synthetic`
   assert.doesNotThrow(() => checkJsonBudget({ token_type: 'DPoP', access_token: ordinary }))
 })
