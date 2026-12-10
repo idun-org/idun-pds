@@ -1,0 +1,12 @@
+# Use when Caddy is containerized on Risved's existing Docker network.
+services:
+  pds:
+    networks:
+      default: {}
+      risved:
+        aliases: [idun-pds]
+
+networks:
+  risved:
+    external: true
+    name: risved

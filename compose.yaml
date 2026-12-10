@@ -1,0 +1,44 @@
+services:
+  pds:
+    image: ghcr.io/bluesky-social/pds:0.4.600@sha256:56a265473c54e76aa69902f73a6ec6eb44d90b49a40526a725bcf69ec3e22f93
+    restart: unless-stopped
+    stop_grace_period: 60s
+    env_file:
+      - path: .env
+        format: raw
+      - path: .env.secrets
+        format: raw
+    environment:
+      PDS_PORT: "3000"
+      PDS_DATA_DIRECTORY: /pds
+      PDS_ACTOR_STORE_DIRECTORY: /pds/actors
+      PDS_BLOBSTORE_DISK_LOCATION: /pds/blocks
+      PDS_BLOBSTORE_DISK_TMP_LOCATION: /pds/tmp
+      PDS_INVITE_REQUIRED: "true"
+      PDS_RATE_LIMITS_ENABLED: "true"
+      PDS_DISABLE_IP_RATE_LIMITS: "false"
+      PDS_DEV_MODE: "false"
+      PDS_DISABLE_SSRF_PROTECTION: "false"
+      LOG_ENABLED: "true"
+      LOG_LEVEL: info
+    ports:
+      - "${PDS_BIND_ADDRESS:-127.0.0.1}:${PDS_HOST_PORT:-2583}:3000"
+    volumes:
+      - data:/pds
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/xrpc/_health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  data:
+    name: ${PDS_VOLUME_NAME:-idun-pds-data}

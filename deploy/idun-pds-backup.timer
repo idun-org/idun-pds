@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Idun PDS daily
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 Europe/Copenhagen
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

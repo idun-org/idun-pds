@@ -1,0 +1,10 @@
+# Supported, controlled updates
+
+1. Review the [upstream PDS releases and deployment guidance](https://github.com/bluesky-social/pds), image provenance, security notices and the release's bundled `@atproto/pds` configuration. Confirm the selected production image is supported upstream. Do not assume mutable `0.4` or `latest` still points at the reviewed image.
+2. Resolve the exact release tag and multi-architecture digest, inspect its OCI source revision/version labels and bundled package version, and update the literal image in both `compose.yaml` and `scripts/lib.ts`. Record the reviewed source and supported environment options in `docs/upstream.md`. Update SDK packages separately with Bun and commit the lockfile.
+3. Run `bun install --frozen-lockfile`, `bun run check`, `bun run test` and `bun run test:container` with the proposed image. Test an isolated recovery of a current backup using the prior matching repository revision. Assess schema changes and the documented upgrade path before starting the new image against production state.
+4. Schedule a maintenance window, prevent parallel deployments, create an encrypted full backup and verify off-host storage and recovery-key access. Keep the prior image, repository revision and backup available.
+5. Pull the approved digest and recreate the single PDS container using the same volume and secret files. Never regenerate administrative/JWT/PLC/DPoP keys. Do not run Watchtower or an unattended upstream update script on this shared host.
+6. Require public health, invite-only status, account inventory, DID/handle resolution, representative repo/blob reads, OAuth/client sign-in and public AppView visibility. Inspect production logs via Risved. Record the deployment revision and acceptance evidence.
+
+If the new release fails, stop it. Do not blindly start an older image against a migrated database. Follow the upstream version's compatibility guidance or recover the pre-update full snapshot into a new empty volume using its matching repository/image. Deliberately cut over one writer and check network identity before resuming traffic.

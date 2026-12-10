@@ -1,0 +1,12 @@
+[Unit]
+Description=Check Idun PDS public health and persistent disk utilization
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/idun-pds
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.bun/bin
+Environment=PDS_COMPOSE_FILES=compose.yaml,compose.risved.yaml
+ExecStart=/opt/idun-pds/scripts/health-check.sh
+ExecStart=/opt/idun-pds/scripts/disk-check.sh
+UMask=0077

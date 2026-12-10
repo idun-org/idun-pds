@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+backups/
+recovery/
+.maintenance.lock/
+*.age
+*.key
+*.pem
+*.partial
+.DS_Store

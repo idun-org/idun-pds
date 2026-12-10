@@ -1,0 +1,8 @@
+# Isolated smoke test, not a production or federated deployment.
+services:
+  pds:
+    environment:
+      PDS_HOSTNAME: localhost
+      PDS_SERVICE_HANDLE_DOMAINS: .test
+      PDS_DEV_MODE: "true"
+      PDS_CRAWLERS: ""
