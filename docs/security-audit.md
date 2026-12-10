@@ -1,6 +1,6 @@
 # Open-source release security audit
 
-Reviewed **2026-12-10**. Repository visibility remains **private**. Preparing this source for publication does not deploy a PDS or establish live federation.
+Reviewed **2026-12-10**. Repository visibility is **public**, changed on 2026-12-10 after mitigation, green CI and fresh history/working-tree/workflow-log scans. Source publication does not deploy a PDS or establish live federation.
 
 ## Secret and operational-data review
 
@@ -25,10 +25,10 @@ The repository now bounds remote responses before SDK parsing: decompressed byte
 - Dependabot vulnerability alerts: enabled and checked through the repository API.
 - Automated dependency security fixes: enabled and checked through the API. Weekly version checks are configured for Bun, GitHub Actions and Compose; no automatic merging is enabled.
 - Independent Gitleaks history and working-tree checks: supplied in CI, with full checkout history, read-only token permissions, SHA-pinned actions and no production credentials.
-- GitHub secret scanning/push protection: enabling was rejected with HTTP 422, `Secret scanning is not available for this repository`. Re-evaluate the feature after publication or an appropriate security entitlement is available. Gitleaks provides an independent check meanwhile, not equivalent push protection.
-- Private vulnerability reporting: the API returned HTTP 404 while the repository is private. GitHub documents this reporting feature for public repositories. Enable and verify it after publication. The owner confirmed **security@idun.org** as the monitored private disclosure address, now documented in `SECURITY.md`; reporting does not depend on GitHub's public-repository feature.
+- GitHub secret scanning and push protection: enabled after publication and verified through the repository API. Both were unavailable while the repository was private. Independent Gitleaks checks remain active.
+- Private vulnerability reporting: enabled after publication and verified through the repository API. **security@idun.org** remains the owner-confirmed monitored disclosure email in `SECURITY.md`. No vulnerability report was submitted as a test.
 
-No repository visibility change, security-product purchase, organisation transfer or production change is included.
+The repository was made public only after the release checks passed. No security-product purchase, organisation transfer or production change is included.
 
 ## Licensing review
 
@@ -40,12 +40,16 @@ Original work is AGPL-3.0-only as requested, with the complete GNU licence, SPDX
 - [x] Verify custom-domain configuration, type/unit tests, container persistence/recovery and proxy configuration locally.
 - [x] Investigate the advisory, mitigate current SDK inputs, and record a scoped, expiring review with regression coverage.
 - [x] Confirm a monitored private disclosure address: security@idun.org.
-- [ ] Enable/test optional GitHub private reporting when available after publication.
-- [ ] Re-check GitHub secret scanning/push protection availability after any approved publication.
-- [ ] Publish only after the remaining release prerequisites and security decisions are satisfied; repository is still private.
+- [x] Enable GitHub private reporting and verify the enabled state after publication.
+- [x] Enable and verify GitHub secret scanning and push protection after publication.
+- [x] Publish after the scoped mitigation, green CI and fresh secret scans.
 
 ## Functional validation
 
-`bun install --frozen-lockfile`, type checking, eight Bun tests plus one Node OAuth test, shell syntax checks, licence/SPDX coverage, generic environment exclusions and Caddy adaptation/validation all passed. Caddy was validated with a different example hostname and operator-selected upstream. The actual pinned PDS container suite passed registration/admin guards, invite persistence, encrypted cold backup, wrong-key/nonempty-target rejection, checksum restoration, encryption-failure restart and restored database/blob/credential startup. Test resources were cleaned up. No PDS image, SDK/Zod versions, production credentials or operational state were changed. Previously transitive transport helpers are declared directly at their existing versions, so the lockfile metadata changes without upgrading packages.
+`bun install --frozen-lockfile`, type checking, eight Bun tests plus fourteen Node OAuth/security/policy tests, shell syntax checks, licence/SPDX coverage, generic environment exclusions and Caddy adaptation/validation all passed. Caddy was validated with a different example hostname and operator-selected upstream. The actual pinned PDS container suite passed registration/admin guards, invite persistence, encrypted cold backup, wrong-key/nonempty-target rejection, checksum restoration, encryption-failure restart and restored database/blob/credential startup. Test resources were cleaned up. No PDS image, SDK/Zod versions, production credentials or operational state were changed. Previously transitive transport helpers are declared directly at their existing versions, so the lockfile metadata changes without upgrading packages.
 
 Production deployment, real social accounts, SMTP, operator-specific proxy trust and live external federation remain separate operator acceptance work in [acceptance.md](acceptance.md).
+
+## Publication evidence
+
+[CI run for e012b6b](https://github.com/idun-org/idun-pds/actions/runs/48548788119) passed all four jobs: type/unit tests, container/encrypted recovery, working-tree/full-history secret scans and the dependency policy with its explicit reviewed mitigation. Fresh Gitleaks scans included every fetched Git ref and all ten then-existing Actions workflow-log archives: no secrets found. Repository visibility and native security controls were checked through the GitHub API after publication. Dependabot alerts were not dismissed; the raw Zod finding remains visible as documented.

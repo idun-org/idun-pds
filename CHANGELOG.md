@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Publish the repository after the scoped SDK mitigation and release checks; enable GitHub secret scanning, push protection and private vulnerability reporting.
+
 - Mitigate Zod error amplification at SDK response boundaries without upgrading or patching the SDKs/Zod: bound decompressed bytes, JSON/JWT structure and network/body time, preserving upstream SSRF and OAuth controls.
 - Add adversarial and official-SDK OAuth compatibility tests, plus a single lockfile-pinned, expiring mitigation review; raw audit output remains available and other findings fail CI.
 
@@ -11,7 +13,7 @@
 - Add contributor/security guidance, issue templates, dependency licence notices and release-audit documentation.
 - Add CI for functional/container tests, history/working-tree secret scans and dependency audits; configure Dependabot.
 - Expand exclusions for credentials, databases, repositories, blobs, backups, logs and infrastructure state.
-- Record the unresolved upstream Zod advisory and private-disclosure/security-feature publication prerequisites. No repository visibility or production service change is included.
+- Record the upstream Zod advisory and disclosure/security-feature review; follow-up adds the tested SDK input mitigation. No production service change is included.
 
 ## 0.1.0 — 2026-12-10
 
