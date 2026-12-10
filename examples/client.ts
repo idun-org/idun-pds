@@ -4,15 +4,26 @@
 import { Agent } from '@atproto/api'
 import { NodeOAuthClient, buildAtprotoLoopbackClientMetadata, type NodeSavedSession, type NodeSavedState } from '@atproto/oauth-client-node'
 import { createServer } from 'node:http'
+import { AtprotoHandleResolverNode } from '@atproto-labs/handle-resolver-node'
+import { createSdkFetch } from './sdk-fetch.ts'
 
 export const scope = 'atproto repo:app.bsky.feed.post?action=create'
 export const redirectUri = 'http://127.0.0.1:19876/callback'
 
-export function createClient() {
+export function createPublicAgent(transport?: typeof globalThis.fetch) {
+  return new Agent({ service: 'https://public.api.bsky.app', fetch: createSdkFetch(transport) })
+}
+
+export function createClient(transport?: typeof globalThis.fetch) {
   // Deliberately ephemeral. Never serialize these tokens to logs or source files.
   const states = new Map<string, NodeSavedState>()
   const sessions = new Map<string, NodeSavedSession>()
+  const fetch = createSdkFetch(transport)
   return new NodeOAuthClient({
+    fetch,
+    // Use this same protected transport for HTTP handle fallback too, avoiding
+    // two nested Undici dispatchers. DNS TXT resolution stays upstream-owned.
+    handleResolver: new AtprotoHandleResolverNode({ safeFetch: fetch }),
     clientMetadata: buildAtprotoLoopbackClientMetadata({ scope, redirect_uris: [redirectUri] }),
     stateStore: {
       async get(key) { return states.get(key) },

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Mitigate Zod error amplification at SDK response boundaries without upgrading or patching the SDKs/Zod: bound decompressed bytes, JSON/JWT structure and network/body time, preserving upstream SSRF and OAuth controls.
+- Add adversarial and official-SDK OAuth compatibility tests, plus a single lockfile-pinned, expiring mitigation review; raw audit output remains available and other findings fail CI.
+
 - License original project code, tooling, examples, documentation and configuration under AGPL-3.0-only, with SPDX notices and preserved upstream licensing.
 - Replace Idun-specific deployment/verifier assumptions with operator configuration; retain Idun's public domains as an optional example.
 - Make the Caddy hostname/upstream and optional shared-proxy network/alias configurable; default operational timers to conventional Compose.

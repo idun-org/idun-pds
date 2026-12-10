@@ -18,7 +18,7 @@ bun run audit:dependencies
 bun run licenses
 ```
 
-The container test uses disposable local state and must never target a production volume. CI separates functional tests, dependency auditing and secret scans so an outstanding advisory remains visible. Check [the security audit](docs/security-audit.md) for known findings; do not hide them with an ignore or an incompatible major-version override.
+The container test uses disposable local state and must never target a production volume. CI separates functional tests, dependency auditing and secret scans so an outstanding advisory remains visible. Check [the security audit](docs/security-audit.md) and [Zod mitigation review](docs/zod-advisory.md). Do not use blanket ignores, incompatible major overrides or renew an exception without evidence. The review is locked to the complete dependency graph and expires; a lockfile change requires renewed assessment. `bun run audit:raw` always shows the unfiltered scanner result.
 
 For secret checks, install the pinned Gitleaks version recorded in the CI workflow, then run `gitleaks git . --log-opts='--all --full-history' --redact` and `gitleaks dir . --redact`. Reports, if requested, belong outside the checkout or under ignored `.audit/`. The scanner excludes installed dependencies and Git object storage from the directory pass; the Git pass examines all branches/tags. Pattern scanning does not guarantee that every secret or sensitive record has been detected.
 

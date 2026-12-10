@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "advisory": "GHSA-mrhx-c7xc-m3w5",
+      "package": "zod",
+      "version": "3.25.76",
+      "lockfileSha256": "1302327b7aa250714dff07e5265b4dc0510f67074371c614a24b81852f4b47f3",
+      "reviewedAt": "2026-12-10",
+      "expiresAt": "2027-01-09",
+      "assessment": "docs/zod-advisory.md"
+    }
+  ]
+}

@@ -5,6 +5,8 @@
     "": {
       "name": "idun-pds",
       "dependencies": {
+        "@atproto-labs/fetch-node": "0.6.0",
+        "@atproto-labs/handle-resolver-node": "0.2.21",
         "@atproto/api": "0.33.3",
         "@atproto/oauth-client-node": "0.5.25",
       },

@@ -6,7 +6,7 @@ Developed by **Workshop Europa** for [Idun](https://idun.org), and reusable by o
 
 This project runs the official upstream PDS image unchanged. It contains no PDS fork, vendored upstream implementation, social application, relay or AppView. Original project code and configuration are **AGPL-3.0-only**; the PDS and other dependencies retain their own licences.
 
-> This is an early deployment toolkit. Local container recovery tests pass, but production operation and live federation must be verified by each operator. Review the [security audit and release blockers](docs/security-audit.md), including the outstanding upstream dependency advisory, before publishing or deploying.
+> This is an early deployment toolkit. Local container recovery tests pass, but production operation and live federation must be verified by each operator. Review the [security audit](docs/security-audit.md) and [scoped Zod mitigation](docs/zod-advisory.md) before deploying.
 
 ## Architecture and principles
 
@@ -106,7 +106,7 @@ bun run licenses
 
 The container suite exercises the real pinned image, closed registration, admin authentication, persistence, encrypted cold backup, verified restore into an empty volume, wrong-key/nonempty-target rejection, failure recovery and booting the restored service. It creates no real social accounts or public PLC writes. A local pass does not establish live federation.
 
-CI runs these checks and redacted Gitleaks scans of the working tree and complete Git history. Dependabot checks Bun, GitHub Actions and Compose dependencies. The dependency audit currently reports an upstream Zod advisory; see [the audit record](docs/security-audit.md) rather than treating functional tests as a clean security audit.
+CI runs these checks and redacted Gitleaks scans of the working tree and complete Git history. Dependabot checks Bun, GitHub Actions and Compose dependencies. The raw audit still reports an upstream Zod advisory. The examples enforce response resource bounds, and the dependency policy accepts only this graph-pinned, expiring mitigation after security tests pass. See [the assessment](docs/zod-advisory.md); a policy pass is not a clean raw audit. Use `bun run audit:raw` for the unfiltered result.
 
 Report vulnerabilities according to [SECURITY.md](SECURITY.md). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md) for contributions and changes. Never put credentials, account exports, databases, blobs, backups or sensitive logs into issues, pull requests or fixtures.
 

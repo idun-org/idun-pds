@@ -14,7 +14,7 @@ Provide a concise description, affected revision/image, impact, safe reproductio
 
 The initial 0.1.x toolkit is under active preparation, without a production security certification or general availability commitment. Report vulnerabilities in its deployment configuration, administrative tooling, backup/restore or integration examples privately. Upstream PDS/SDK vulnerabilities should also be reported through the relevant upstream project's policy; this project does not fork or relicense those components.
 
-The latest checked dependency graph has an unresolved Zod advisory inherited from the current official SDKs. See [docs/security-audit.md](docs/security-audit.md) for the exact advisory and release implications. A passing test is not evidence that the dependency advisory is fixed.
+The raw audit still reports a Zod advisory inherited from the official SDKs. Its exposure in these CLI tools is mitigated by response resource bounds before SDK parsing, with a graph-pinned review expiring 2027-01-09. See [the assessment](docs/zod-advisory.md). This is not an upstream package fix or a claim about the independent PDS image. Future SDK entry points must preserve and re-review the guard.
 
 ## Operator responsibilities
 

@@ -80,5 +80,9 @@ jobs:
         with:
           bun-version: 1.4.3
       - run: bun install --frozen-lockfile
-      # An unresolved advisory must remain visible and fail this check.
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      # Runs regression tests, then raw audit with one graph-pinned, expiring
+      # mitigation review. New, changed and expired findings still fail.
       - run: bun run audit:dependencies

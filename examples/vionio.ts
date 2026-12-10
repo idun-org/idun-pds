@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Agent } from '@atproto/api'
-import { createClient, login, resolveAccount } from './client.ts'
+import { createClient, createPublicAgent, login, resolveAccount } from './client.ts'
 
 async function main() {
   const [handle, option, text] = process.argv.slice(2)
@@ -12,7 +11,7 @@ async function main() {
   const client = createClient()
   const account = await resolveAccount(client, handle)
   console.log(JSON.stringify(account, null, 2))
-  const appview = new Agent('https://public.api.bsky.app')
+  const appview = createPublicAgent()
   const profile = await appview.getProfile({ actor: account.did })
   console.log('Public profile:', JSON.stringify(profile.data, null, 2))
   const authorFeed = await appview.getAuthorFeed({ actor: account.did, limit: 5 })

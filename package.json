@@ -13,15 +13,19 @@
   "engines": { "bun": ">=1.4.0", "node": ">=24" },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "bun test tests/unit.test.ts && node --test tests/oauth.test.ts",
+    "test": "bun test tests/unit.test.ts && node --test tests/oauth.test.ts tests/sdk-security.test.ts tests/audit-policy.test.ts",
     "test:container": "bun tests/container.ts",
-    "audit:dependencies": "bun audit",
+    "test:security": "node --test tests/sdk-security.test.ts tests/audit-policy.test.ts",
+    "audit:dependencies": "bun run test:security && node scripts/audit-dependencies.ts",
+    "audit:raw": "bun audit",
     "licenses": "bun scripts/dependency-notices.ts",
     "admin": "bun scripts/admin.ts",
     "example": "node examples/vionio.ts",
     "verify:identity": "node scripts/verify-identity.ts"
   },
   "dependencies": {
+    "@atproto-labs/fetch-node": "0.6.0",
+    "@atproto-labs/handle-resolver-node": "0.2.21",
     "@atproto/api": "0.33.3",
     "@atproto/oauth-client-node": "0.5.25"
   },

@@ -14,13 +14,11 @@ If a later scan finds credentials, follow [SECURITY.md](../SECURITY.md): revoke/
 
 ## Dependency advisory review
 
-`bun audit --json` reports **GHSA-mrhx-c7xc-m3w5** for the locked `zod` **3.25.76** dependency. GitHub currently marks the affected range as `<4.6.6`, severity **high**, with first patched version **4.6.6**. [Official advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+The raw `bun audit` still reports **GHSA-mrhx-c7xc-m3w5** for Zod **3.25.76**, with an affected range `<4.6.6`. Investigation confirmed that the SDKs use v3, which also accumulates errors for oversized arrays; this is not dismissed as a false positive. A Zod 4 override would break their declared v3 dependency ranges, and the upstream constrained-collection fix would not bound the SDKs' unbounded metadata arrays.
 
-The pinned official `@atproto/api` 0.33.3 and `@atproto/oauth-client-node` 0.5.25 are also the latest registry releases checked at review time. Their SDK dependency graph requires Zod `^3.23.8`; the latest stable Zod 3 checked is 3.25.76. They import the Zod 3 API directly. A forced Zod 4 override would violate those declared ranges and is not accepted as a compatibility-preserving fix. No dependency vulnerability is suppressed or marked fixed.
+The repository now bounds remote responses before SDK parsing: decompressed bytes, JSON/JWT structure, total array entries and full network/body time. Official transport guards and SDK authentication remain in place. SDK/Zod versions and the independent PDS image are unchanged. See [the complete assessment and compatibility evidence](zod-advisory.md).
 
-The toolkit's SDK code is an operator-invoked example/identity verifier, not a public application server. That limits the exposed surface but does not establish that the advisory is inapplicable. The official PDS container has its own independent dependency graph and must also be assessed using upstream image advisories; the host SDK audit is not an image vulnerability scan or production security certification.
-
-**Release action:** obtain an upstream-compatible fix or complete a documented maintainer risk assessment before declaring a clean release. Keep the dependency CI job failing visibly until resolved; do not make a breaking override, ignore the advisory or claim a clean dependency audit. No dependency versions or upstream source were changed in this task.
+`bun run audit:dependencies` runs security tests and the raw audit, then applies one review for this advisory, exact Zod version and entire lockfile hash, expiring **2027-01-09**. New/changed/expired findings and scanner failures still fail. `bun run audit:raw` remains unfiltered and returns nonzero; a successful policy check is not an upstream fix or a clean raw audit. The mitigation is scoped to the current CLI entry points and must be re-reviewed for future integrations.
 
 ## GitHub security controls
 
@@ -40,7 +38,7 @@ Original work is AGPL-3.0-only as requested, with the complete GNU licence, SPDX
 
 - [x] Complete source/history secret and sensitive-path scans; retain only this non-sensitive summary.
 - [x] Verify custom-domain configuration, type/unit tests, container persistence/recovery and proxy configuration locally.
-- [ ] Resolve the dependency advisory or obtain a documented maintainer risk assessment.
+- [x] Investigate the advisory, mitigate current SDK inputs, and record a scoped, expiring review with regression coverage.
 - [x] Confirm a monitored private disclosure address: security@idun.org.
 - [ ] Enable/test optional GitHub private reporting when available after publication.
 - [ ] Re-check GitHub secret scanning/push protection availability after any approved publication.
@@ -48,6 +46,6 @@ Original work is AGPL-3.0-only as requested, with the complete GNU licence, SPDX
 
 ## Functional validation
 
-`bun install --frozen-lockfile`, type checking, eight Bun tests plus one Node OAuth test, shell syntax checks, licence/SPDX coverage, generic environment exclusions and Caddy adaptation/validation all passed. Caddy was validated with a different example hostname and operator-selected upstream. The actual pinned PDS container suite passed registration/admin guards, invite persistence, encrypted cold backup, wrong-key/nonempty-target rejection, checksum restoration, encryption-failure restart and restored database/blob/credential startup. Test resources were cleaned up. No PDS image, dependency versions, production credentials or operational state were changed.
+`bun install --frozen-lockfile`, type checking, eight Bun tests plus one Node OAuth test, shell syntax checks, licence/SPDX coverage, generic environment exclusions and Caddy adaptation/validation all passed. Caddy was validated with a different example hostname and operator-selected upstream. The actual pinned PDS container suite passed registration/admin guards, invite persistence, encrypted cold backup, wrong-key/nonempty-target rejection, checksum restoration, encryption-failure restart and restored database/blob/credential startup. Test resources were cleaned up. No PDS image, SDK/Zod versions, production credentials or operational state were changed. Previously transitive transport helpers are declared directly at their existing versions, so the lockfile metadata changes without upgrading packages.
 
 Production deployment, real social accounts, SMTP, operator-specific proxy trust and live external federation remain separate operator acceptance work in [acceptance.md](acceptance.md).
