@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 [Unit]
 Description=Check Idun PDS public health and persistent disk utilization
 After=docker.service network-online.target
@@ -6,7 +9,7 @@ After=docker.service network-online.target
 Type=oneshot
 WorkingDirectory=/opt/idun-pds
 Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.bun/bin
-Environment=PDS_COMPOSE_FILES=compose.yaml,compose.risved.yaml
+Environment=PDS_COMPOSE_FILES=compose.yaml
 ExecStart=/opt/idun-pds/scripts/health-check.sh
 ExecStart=/opt/idun-pds/scripts/disk-check.sh
 UMask=0077

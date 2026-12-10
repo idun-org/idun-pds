@@ -1,8 +1,11 @@
-import { config, jsonRequest } from './lib.ts'
+// SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { config, jsonRequest, serviceUrl } from './lib.ts'
 
 try {
   const cfg = await config()
-  const base = new URL(process.argv[2] || `https://${cfg.PDS_HOSTNAME}`)
+  const base = new URL(process.argv[2] || serviceUrl(cfg.PDS_HOSTNAME))
   if (base.protocol !== 'https:' && !['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) throw new Error('Use HTTPS for remote checks')
   await jsonRequest(new URL('/xrpc/_health', base))
   const description = await jsonRequest(new URL('/xrpc/com.atproto.server.describeServer', base))

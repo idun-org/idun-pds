@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Feature request
+description: Suggest an optional, portable improvement
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and intended users
+      description: Describe the practical need rather than only an implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and alternatives
+      description: Explain how it preserves independent operation and supported upstream APIs.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Privacy and portability considerations
+      description: Include optional integration boundaries. Do not disclose private account or identity data.

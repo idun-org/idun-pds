@@ -6,11 +6,11 @@ Run from the deployment checkout. The helpers use supported XRPC APIs of the pin
 
 ```sh
 ./scripts/create-invite.sh
-./scripts/create-account.sh alfred.idun.org
+./scripts/create-account.sh alice.example.org
 ./scripts/create-invite.sh
-./scripts/create-account.sh alfred.vionio.com
+./scripts/create-account.sh alice.example.net
 ./scripts/create-invite.sh
-./scripts/create-account.sh alfred.indlaeg.dk
+./scripts/create-account.sh alice.example.com
 ```
 
 Invites default to one use; an optional count of 1–100 is supported. Treat codes as credentials. The account helper prompts for a unique email, hidden invite code and hidden password, confirms the password, then calls `com.atproto.server.createAccount`. It does not supply an existing DID, so upstream creates a new PLC identity and repository for each account. It prints only DID and handle, discarding returned session tokens. Record the password in the account owner's password manager, never in deployment files or logs. Do not run interactive account creation with shell tracing, a session recorder or CI output capture.
@@ -28,7 +28,7 @@ bun run admin suspend-account did:plc:REPLACE_WITH_REAL_24_CHARACTER_ID
 bun run admin unsuspend-account did:plc:REPLACE_WITH_REAL_24_CHARACTER_ID
 bun run admin deactivate-account did:plc:REPLACE_WITH_REAL_24_CHARACTER_ID
 bun run admin activate-account did:plc:REPLACE_WITH_REAL_24_CHARACTER_ID
-bun run admin change-handle did:plc:REPLACE_WITH_REAL_24_CHARACTER_ID alfred.vionio.com
+bun run admin change-handle did:plc:REPLACE_WITH_REAL_24_CHARACTER_ID alice.example.net
 ```
 
 Use actual lowercase base32 DIDs; these command placeholders are intentionally invalid. Listing paginates `com.atproto.sync.listRepos`, including inactive repositories, and obtains handles through `com.atproto.admin.getAccountInfo`. This PDS does not implement `admin.searchAccounts`. Inspection combines `getAccountInfo` and `getSubjectStatus`. Suspension applies an administrative takedown through `updateSubjectStatus`; deactivation uses that endpoint's `deactivated` field. These actions change account availability; record a private operational reason before performing them. No delete-account command is included.

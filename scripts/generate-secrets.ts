@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 import { randomBytes } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'

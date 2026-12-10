@@ -1,12 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 # Use when Caddy is containerized on Risved's existing Docker network.
 services:
   pds:
     networks:
       default: {}
-      risved:
-        aliases: [idun-pds]
+      proxy:
+        aliases: ["${PDS_PROXY_ALIAS:-idun-pds}"]
 
 networks:
-  risved:
+  proxy:
     external: true
-    name: risved
+    name: ${PDS_PROXY_NETWORK:-risved}

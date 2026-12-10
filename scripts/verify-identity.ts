@@ -1,13 +1,18 @@
+// SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 import { resolveTxt } from 'node:dns/promises'
 import { createClient, resolveAccount } from '../examples/client.ts'
+import { config, serviceUrl } from './lib.ts'
 
 try {
   const handles = process.argv.slice(2)
   if (!handles.length) throw new Error('Provide one or more handles without @')
+  const expectedPds = serviceUrl((await config()).PDS_HOSTNAME)
   const client = createClient()
   const dids = new Set<string>()
   for (const handle of handles) {
-    const account = await resolveAccount(client, handle, 'https://pds.idun.org')
+    const account = await resolveAccount(client, handle, expectedPds)
     if (!/^did:plc:[a-z2-7]{24}$/.test(account.did)) throw new Error('Expected a valid did:plc')
     if (dids.has(account.did)) throw new Error('Test accounts must have independent DIDs')
     dids.add(account.did)

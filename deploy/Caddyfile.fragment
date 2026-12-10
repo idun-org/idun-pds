@@ -1,6 +1,9 @@
-# Merge ONLY this site into the existing Risved configuration/control plane.
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+# Merge ONLY this site into your existing Caddy configuration/control plane.
 # Do not replace its global configuration or start another Caddy instance.
-pds.idun.org {
+{$PDS_HOSTNAME} {
 	# Admin tools use loopback over SSH instead of the public proxy.
 	@admin path /xrpc/com.atproto.admin.* /xrpc/com.atproto.server.createInviteCode /xrpc/com.atproto.server.createInviteCodes
 	respond @admin 403
@@ -9,8 +12,8 @@ pds.idun.org {
 		max_size 320MB
 	}
 
-	# Host Caddy: use 127.0.0.1:2583 instead.
-	reverse_proxy idun-pds:3000 {
+	# Set PDS_PROXY_UPSTREAM=idun-pds:3000 for a shared-network proxy.
+	reverse_proxy {$PDS_PROXY_UPSTREAM:127.0.0.1:2583} {
 		flush_interval -1
 		transport http {
 			read_timeout 0

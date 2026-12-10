@@ -1,6 +1,12 @@
 {
   "name": "idun-pds",
   "version": "0.1.0",
+  "description": "Independent AT Protocol PDS deployment and operations tooling from Workshop Europa",
+  "license": "AGPL-3.0-only",
+  "author": "Workshop Europa and contributors",
+  "repository": { "type": "git", "url": "git+https://github.com/idun-org/idun-pds.git" },
+  "bugs": { "url": "https://github.com/idun-org/idun-pds/issues" },
+  "homepage": "https://github.com/idun-org/idun-pds#readme",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.3",
@@ -9,6 +15,8 @@
     "check": "tsc --noEmit",
     "test": "bun test tests/unit.test.ts && node --test tests/oauth.test.ts",
     "test:container": "bun tests/container.ts",
+    "audit:dependencies": "bun audit",
+    "licenses": "bun scripts/dependency-notices.ts",
     "admin": "bun scripts/admin.ts",
     "example": "node examples/vionio.ts",
     "verify:identity": "node scripts/verify-identity.ts"

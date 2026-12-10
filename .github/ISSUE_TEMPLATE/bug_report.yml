@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Bug report
+description: Report a reproducible toolkit or documentation problem
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "For vulnerabilities use SECURITY.md. Do not include secrets, account data, backups or unredacted logs."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain expected and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Use synthetic accounts and reserved example domains.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and deployment topology
+      description: Toolkit revision, PDS image, OS, Bun/Node/Compose versions, and host/shared-network proxy arrangement. Omit private infrastructure identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Safe diagnostic summary
+      description: Relevant status/error codes only. No environment dumps, tokens, DIDs linked to private identities or operational data.

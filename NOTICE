@@ -1,0 +1,15 @@
+idun-pds
+Copyright (c) 2026 Workshop Europa and contributors
+
+Original project work is licensed under AGPL-3.0-only; see LICENSE.
+
+This project deploys the official Bluesky AT Protocol PDS without modifying or
+vendoring its implementation. The PDS and its Docker image are not relicensed.
+Upstream's declaration states:
+Copyright (c) 2022-2024 Bluesky PBC, and Contributors
+Dual MIT/Apache-2.0 License
+
+Unchanged upstream licence/declaration copies are in LICENSES/upstream-pds.
+Installed SDK/dependency notices are preserved separately in LICENSES/dependencies
+and indexed by THIRD_PARTY_NOTICES.md. Those third-party notices and licence texts
+retain their original terms and are not covered by the project's AGPL declaration.

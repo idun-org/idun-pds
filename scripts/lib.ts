@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { spawn } from 'node:child_process'
@@ -22,6 +25,14 @@ export function parseEnv(text: string) {
 
 export async function config() {
   return parseEnv(await readFile(resolve(root, '.env'), 'utf8'))
+}
+
+export function serviceUrl(hostname: string) {
+  const url = new URL(`https://${hostname}`)
+  if (!hostname || url.hostname !== hostname || url.port || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('PDS_HOSTNAME must be a lowercase ASCII hostname without a scheme, port or path')
+  }
+  return url.origin
 }
 
 export async function secrets() {

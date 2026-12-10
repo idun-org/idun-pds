@@ -1,26 +1,12 @@
-# Deployment through Risved on Hetzner
+# Docker Compose and optional Risved deployment
 
-## Integration boundary
+## Independent operation
 
-Use the existing host, firewall, Caddy and certificate management. Do not run `installer.sh`, add a second HTTP/TLS listener, replace Risved's full Caddy configuration, or provision PostgreSQL. This repository deploys the official image unchanged using Compose. It has one writer and one persistent Docker volume. Multiple replicas sharing SQLite state are unsupported here.
+Use any compatible Linux/Docker host with public HTTPS and DNS control. Idun accounts, Workshop Europa organisation IDs, Hetzner identifiers and Risved credentials are not required. The base Compose deployment is independent of Risved; `compose.risved.yaml` is an optional shared-proxy network attachment. The public image is used unchanged, with one writer and one persistent volume. Do not run multiple PDS replicas against the same SQLite state.
 
-Read-only inspection of the local Risved source found:
+Prepare `.env` and `.env.secrets` as described in the README. Set your own hostname, service name, handle domains and contact. Replace placeholder domains before deployment. Add both `PDS_EMAIL_SMTP_URL` and `PDS_EMAIL_FROM_ADDRESS` to `.env.secrets`; moderation email settings are also configured in pairs. Verify email delivery before user onboarding. Generate an age identity on a separate trusted machine and put only its public recipient in `.env`.
 
-- `src/lib/server/pipeline/docker.ts` starts application containers on network `risved`, publishes an assigned host port to container port `3000`, supports a persistent `/app/data` volume and rotates Docker logs.
-- `src/lib/server/pipeline/index.ts` generates a Dockerfile for application builds. Do not send this repository through that automatic application build flow: it would not preserve the intended upstream-image deployment.
-- `src/lib/server/caddy/routes.ts` generates host routes with native reverse proxies; containerized Caddy may dial `host.docker.internal`. Its route schema does not expose this repository's admin path restrictions or streaming settings.
-
-These are source observations, not proof of the installed production version. No Risved MCP tools were exposed in this session. Use the existing host administration path for Compose and register the PDS route in the Risved control plane. If Risved cannot retain an operator-managed route, the smallest change is support for an externally managed service route with upstream, request-body limit, streaming and admin-path denial. Native pinned-image deployment support is optional follow-up work. Do not alter the Idun application to compensate.
-
-## Host preparation
-
-1. Select the existing Hetzner host and confirm sufficient memory, disk, inode capacity and encrypted scratch space. Install Bun, Docker/Compose 2.30+, tar and age from their official sources. Install Node 24 only if running the integration example there.
-2. Check out this repository in `/opt/idun-pds`, restrict access to the deployment operator, run `bun install --frozen-lockfile`, copy `.env.example` to `.env`, set mode `0600`, and run `./scripts/generate-secrets.sh` once.
-3. Set a monitored `PDS_CONTACT_EMAIL_ADDRESS`. Put both `PDS_EMAIL_SMTP_URL` and `PDS_EMAIL_FROM_ADDRESS` in `.env.secrets`. Set moderation email settings together if used. Test email delivery before user onboarding; email recovery, confirmation and some migration actions require it. SMTP credentials remain private.
-4. Generate the age recovery key on a separate trusted machine: `age-keygen -o idun-pds-recovery.key`. Store that private key offline/in a protected recovery vault. Put only its public recipient in `.env` as `BACKUP_RECIPIENT`.
-5. Keep `PDS_VOLUME_NAME=idun-pds-data` stable. Never use `docker compose down -v`, delete the volume, or start a second writer. Suspend deployments, Risved restarts and host automation during backups/restores; the repository lock only coordinates its own scripts.
-
-Host-based Caddy:
+## Conventional Compose
 
 ```sh
 docker compose config -q
@@ -29,42 +15,53 @@ docker compose up -d
 curl --fail http://127.0.0.1:2583/xrpc/_health
 ```
 
-Containerized Caddy on network `risved`:
+`PDS_BIND_ADDRESS` defaults to `127.0.0.1` and `PDS_HOST_PORT` to `2583`. Keep the port private. The container listens on port 3000; all account databases, repositories, keys and blobs persist in `/pds`. The Docker volume defaults to `idun-pds-data`; change `PDS_VOLUME_NAME` before initial deployment if desired, then keep it stable. Never remove the production volume or use `docker compose down -v`.
+
+Use [deploy/Caddyfile.fragment](../deploy/Caddyfile.fragment) with an existing Caddy installation. Provide **Caddy's process** with `PDS_HOSTNAME=pds.example.org` and `PDS_PROXY_UPSTREAM=127.0.0.1:2583` (using your real hostname/private port). Copying `.env` does not automatically configure a separate Caddy service: set these non-secret values in its service/container environment. Do not source `.env` as a shell script. The fragment uses Caddy environment substitution; the upstream defaults to loopback if omitted. Merge only this site, preserve unrelated sites and use the proxy's supported validation/reload process.
+
+Another reverse proxy may be used if it meets the requirements below. Reuse its TLS infrastructure rather than starting an upstream installer that takes control of host ports 80/443.
+
+## Risved or another shared Docker proxy
+
+The optional overlay attaches the PDS to an existing external network. Defaults preserve the previously prepared Risved deployment:
+
+```text
+PDS_PROXY_NETWORK=risved
+PDS_PROXY_ALIAS=idun-pds
+PDS_PROXY_UPSTREAM=idun-pds:3000
+```
+
+Set these in `.env`, then independently provide `PDS_HOSTNAME` and `PDS_PROXY_UPSTREAM` to Caddy. For a different organisation/network, choose your own network name and a unique alias, and set the matching upstream. Compose does not create the external network.
 
 ```sh
-docker network inspect risved
 docker compose -f compose.yaml -f compose.risved.yaml config -q
 docker compose -f compose.yaml -f compose.risved.yaml pull
 docker compose -f compose.yaml -f compose.risved.yaml up -d
+PDS_COMPOSE_FILES=compose.yaml,compose.risved.yaml ./scripts/disk-check.sh
 ```
 
-Use `PDS_COMPOSE_FILES=compose.yaml,compose.risved.yaml` when running the operational scripts in this topology. The scripts use the comma-separated file list when locating/stopping/starting the container. `compose.local.yaml` must never be enabled in production.
+Operational scripts accept `PDS_COMPOSE_FILES` as a comma-separated file list. Add the same value to the sample systemd units when using the overlay; they default to conventional Compose. `compose.local.yaml` must never be enabled in production.
 
-## Caddy and network access
+Register the scoped proxy route through Risved's supported control plane and verify it survives reconciliation. Do not send this repository through an application build pipeline that generates/replaces its Dockerfile: deploy the pinned upstream image and preserve its state volume. Do not replace Risved's full Caddy configuration, provision PostgreSQL for the PDS or change other applications.
 
-Merge [deploy/Caddyfile.fragment](../deploy/Caddyfile.fragment) as a single site through the existing control plane. For host-based Caddy change the upstream to `127.0.0.1:2583`; for Caddy on network `risved` use `idun-pds:3000`. If it must dial `host.docker.internal`, loopback publishing is insufficient: use the direct shared-network path instead of exposing the PDS port on every host interface.
+If the installed Risved release cannot manage an external image/Compose service, use its existing host administration path for Compose. If its route schema cannot retain admin path denial, streaming and body limits, the smallest change is support for those settings on this one externally managed service route. Installed support and production access require operator verification. No Risved source or production configuration is changed here.
 
-The fragment preserves the Host header, allows 320 MB bodies for the upstream 300 MiB blob cap, disables response buffering and stream timeouts, and uses Caddy's native WebSocket upgrade handling. Public `com.atproto.admin.*` and invite-creation endpoints return 403. All normal PDS, OAuth, discovery, sync and reporting routes remain reachable. No proxy authentication is placed in front of those public routes. Do not cache authenticated XRPC/OAuth responses. Keep proxy access logs free of Authorization headers, OAuth callback query parameters and request bodies.
+## Proxy, TLS and trust requirements
 
-Inspect the PDS's actual immediate proxy peer address and configure `PDS_TRUSTED_PROXIES` with only that IP/CIDR. Recreate the PDS after changing it. Never set blanket trust or disable IP rate limits. Confirm that spoofed forwarding headers from an external client cannot select arbitrary rate-limit IPs. Proxy trust cannot be fully validated locally without the real Risved topology.
+- Serve your configured hostname with valid HTTPS and public OAuth/discovery/sync endpoints.
+- Preserve the original Host header and native WebSocket upgrade handling. Disable response buffering and streaming timeouts for subscription streams.
+- Allow at least the upstream 300 MiB blob cap; the Caddy example allows 320 MB. Test authenticated uploads and rejection of oversized bodies.
+- Deny public `com.atproto.admin.*` and invite-creation endpoints. Admin tools use loopback over SSH. Keep normal PDS/OAuth/reporting routes public, without proxy authentication or caching authenticated responses.
+- Set `PDS_TRUSTED_PROXIES` to only the actual immediate proxy IP/CIDR after inspecting networking. Never trust every address or disable upstream IP rate limits. Recreate the PDS after changing this setting and test spoofed forwarding headers externally.
+- Keep Docker/proxy administration private. Do not publish the PDS port on all host interfaces to work around routing. Prefer direct shared-network proxying when Caddy is containerized; loopback publishing is not reachable through `host.docker.internal` on every topology.
+- Keep proxy logs free of credentials, request bodies and sensitive OAuth queries. Restrict who can attach containers to a shared network.
 
-Only ports 80/443 belong on the public firewall for this service. Keep the PDS host port on loopback and Docker/Caddy administration private. A shared Docker network is a host trust boundary: restrict who can start containers on it. Use SSH host key verification and limited operator accounts for maintenance.
+## DNS, checks and operations
 
-## DNS, checks and monitoring
+Point your PDS hostname's A/AAAA records to the proxy host. Publish AAAA only when IPv6 works. Configure individual handle TXT records according to [domains.md](domains.md); wildcard DNS/TLS is unnecessary for initial accounts.
 
-Point only `pds.idun.org` A/AAAA records to the chosen host. Do not publish an AAAA record unless IPv6 reaches Caddy correctly. Follow [domains.md](domains.md) for per-account TXT records.
+After TLS provisioning run `./scripts/health-check.sh` and `./scripts/disk-check.sh`. Check `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server` at your public PDS URL. Verify public admin denial, upload limits, real WebSocket frames and sustained streams. Complete [federation acceptance](federation.md); HTTP 101 or local health alone is insufficient.
 
-After TLS provisioning:
+Install the supplied monitor/backup systemd services and timers if using systemd. Adjust the checkout location (`/opt/idun-pds` in samples), Bun PATH, Compose topology and schedule to your host. Docker probes health every 30 seconds; it marks an unhealthy container but does not automatically restart an unhealthy process. Connect failed checks, TLS expiry, backup age, disk/inode usage and host I/O to your own monitoring/alerting system, or Risved when available. Timers write to journald and do not send alerts on their own.
 
-```sh
-./scripts/health-check.sh
-./scripts/disk-check.sh
-curl --fail https://pds.idun.org/.well-known/oauth-protected-resource
-curl --fail https://pds.idun.org/.well-known/oauth-authorization-server
-```
-
-Check public administrative endpoints return 403, a media upload below the PDS cap is accepted after authentication, an oversized upload is rejected, and `com.atproto.sync.subscribeRepos` stays connected and delivers frames through Caddy. Use the [federation runbook](federation.md). HTTP 101 alone does not establish stream delivery.
-
-Docker probes health every 30 seconds; they mark the container unhealthy but do not restart an unhealthy process automatically. Install the supplied [monitor service/timer](../deploy/idun-pds-monitor.service) and [backup service/timer](../deploy/idun-pds-backup.service), adjust `/opt/idun-pds`, Bun `PATH`, and Compose file list, and enable the timers with the host's systemd manager. Connect failed service units, health status, TLS expiry, backup age, disk/inode usage and host disk I/O to Risved's existing alert channel. The timers write to journald; alert delivery is an external setup step. They do not send messages on their own.
-
-Container logs rotate at 10 MB × 3. Inspect production logs through Risved once its MCP is connected. Keep debug/request-body logging disabled. Monitor backup jobs and perform regular recovery drills as described in [backup-restore.md](backup-restore.md).
+Container logs rotate at 10 MB × 3. Restrict access and keep debug/body logging disabled. Follow [backup and recovery](backup-restore.md) and [controlled updates](updating.md). Host providers and identity providers remain optional choices.

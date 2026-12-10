@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 import { Agent } from '@atproto/api'
 import { createClient, login, resolveAccount } from './client.ts'
 

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+blank_issues_enabled: false
+contact_links:
+  - name: Security disclosure policy
+    url: https://github.com/idun-org/idun-pds/blob/HEAD/SECURITY.md
+    about: Do not disclose vulnerabilities in public issues. Read the private reporting instructions.

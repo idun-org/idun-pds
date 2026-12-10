@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+# Preserve supplied third-party notices byte-for-byte, including original line endings.
+LICENSES/** -text -whitespace

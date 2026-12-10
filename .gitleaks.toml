@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Workshop Europa and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+title = "idun-pds secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Installed third-party files and Git object storage are not project working-tree sources; Git history is scanned separately"
+paths = ['''(^|/)node_modules/''', '''(^|/)\.git/''']

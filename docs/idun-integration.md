@@ -1,6 +1,8 @@
-# Future Idun integration boundary
+# Optional identity-provider and Idun integration boundaries
 
-Idun owns a private relationship between an internal user and one or more AT Protocol DIDs. The PDS owns repositories, social account credentials, signing keys, PLC operational keys and blobs. Never expose the PDS database to Idun, share its volume with the Idun application, or replicate private identity records into public repositories.
+This document describes optional future integrations, not a deployment dependency. The same API boundaries apply to Idun or another independent identity provider/provisioning service. No identity-provider integration is implemented by this task.
+
+In the Idun example, Idun owns a private relationship between an internal user and one or more AT Protocol DIDs. The PDS owns repositories, social account credentials, signing keys, PLC operational keys and blobs. Never expose the PDS database to Idun, share its volume with the Idun application, or replicate private identity records into public repositories.
 
 ```text
 Idun user (private internal identifier)
