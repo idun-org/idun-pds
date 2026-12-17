@@ -5,7 +5,7 @@
     "": {
       "name": "idun-pds",
       "dependencies": {
-        "@atproto-labs/fetch-node": "0.6.0",
+        "@atproto-labs/fetch-node": "0.6.1",
         "@atproto-labs/handle-resolver-node": "0.2.21",
         "@atproto/api": "0.33.3",
         "@atproto/oauth-client-node": "0.5.25",
@@ -19,9 +19,9 @@
   "packages": {
     "@atproto-labs/did-resolver": ["@atproto-labs/did-resolver@0.4.0", "", { "dependencies": { "@atproto-labs/fetch": "^0.5.0", "@atproto-labs/pipe": "^0.2.5", "@atproto-labs/simple-store": "^0.5.2", "@atproto-labs/simple-store-memory": "^0.2.7", "@atproto/did": "^0.5.7", "zod": "^3.23.8" } }, "sha512-/fOkgshumV95mb41qGpNTnWXJZop9hvSnXIA3PNThYYB2zryvMGgA09ZYVrh2Jl/pTQtZShnwjo02g3EdPOXdA=="],
 
-    "@atproto-labs/fetch": ["@atproto-labs/fetch@0.5.0", "", { "dependencies": { "@atproto-labs/pipe": "^0.2.5" } }, "sha512-/Fn+UdZlepm4fFzE0IYznkydxTuOMEJBQZtcHQBRwA3eB6u93RdShIvjC1CpK2UMt1R/H4W2aI9jOlRYmyuSyg=="],
+    "@atproto-labs/fetch": ["@atproto-labs/fetch@0.5.1", "", { "dependencies": { "@atproto-labs/pipe": "^0.2.5" } }, "sha512-dmd+KCiF+oKYPgZRLfCYbQlNOMWMZv3t2ShDGKe0k+LJlxHb8yqgdOvE6mANRJ4YjXMMFybsXWwLUrA/7szeNg=="],
 
-    "@atproto-labs/fetch-node": ["@atproto-labs/fetch-node@0.6.0", "", { "dependencies": { "@atproto-labs/fetch": "^0.5.0", "@atproto-labs/pipe": "^0.2.5", "ipaddr.js": "^2.1.0", "undici_v6": "npm:undici@^6.29.1", "undici_v7": "npm:undici@^7.30.1", "undici_v8": "npm:undici@^8.12.2" } }, "sha512-oG1616t3sidZliEuwkvhQ21GYzYuo6jy+7Ts8WdLcQCbwMk2IG7khrAp0bO5N29IP3mSW7YYAr1T6N5QzgbSSw=="],
+    "@atproto-labs/fetch-node": ["@atproto-labs/fetch-node@0.6.1", "", { "dependencies": { "@atproto-labs/fetch": "^0.5.1", "@atproto-labs/pipe": "^0.2.5", "ipaddr.js": "^2.1.0", "undici_v6": "npm:undici@^6.29.1", "undici_v7": "npm:undici@^7.30.1", "undici_v8": "npm:undici@^8.12.2" } }, "sha512-FRifRqCeVFEaHJ0ecp7IP3RYozdY9wYuxsF/KWOrmkOqk3IKg6XZnwpgaCZM3ojsKOX/4px/kU2mOZobJmzNdQ=="],
 
     "@atproto-labs/handle-resolver": ["@atproto-labs/handle-resolver@0.4.12", "", { "dependencies": { "@atproto-labs/simple-store": "^0.5.2", "@atproto-labs/simple-store-memory": "^0.2.7", "@atproto/did": "^0.5.7", "zod": "^3.23.8" } }, "sha512-T0GRnq5CGPuE1XtFFWbZfdP/sfB8hgcKlBVI/9K9z5pFm/9M6S/EhmGwZqI9wwSAOqXIQBBuHN+XQY+iCplJHQ=="],
 
@@ -140,6 +140,12 @@
     "unicode-segmenter": ["unicode-segmenter@0.14.5", "", {}, "sha512-jHGmj2LUuqDcX3hqY12Ql+uhUTn8huuxNZGq7GvtF6bSybzH3aFgedYu/KTzQStEgt1Ra2F3HxadNXsNjb3m3g=="],
 
     "zod": ["zod@3.25.76", "", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
+
+    "@atproto-labs/did-resolver/@atproto-labs/fetch": ["@atproto-labs/fetch@0.5.0", "", { "dependencies": { "@atproto-labs/pipe": "^0.2.5" } }, "sha512-/Fn+UdZlepm4fFzE0IYznkydxTuOMEJBQZtcHQBRwA3eB6u93RdShIvjC1CpK2UMt1R/H4W2aI9jOlRYmyuSyg=="],
+
+    "@atproto/oauth-client/@atproto-labs/fetch": ["@atproto-labs/fetch@0.5.0", "", { "dependencies": { "@atproto-labs/pipe": "^0.2.5" } }, "sha512-/Fn+UdZlepm4fFzE0IYznkydxTuOMEJBQZtcHQBRwA3eB6u93RdShIvjC1CpK2UMt1R/H4W2aI9jOlRYmyuSyg=="],
+
+    "@atproto/oauth-resolver/@atproto-labs/fetch": ["@atproto-labs/fetch@0.5.0", "", { "dependencies": { "@atproto-labs/pipe": "^0.2.5" } }, "sha512-/Fn+UdZlepm4fFzE0IYznkydxTuOMEJBQZtcHQBRwA3eB6u93RdShIvjC1CpK2UMt1R/H4W2aI9jOlRYmyuSyg=="],
 
     "@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }
