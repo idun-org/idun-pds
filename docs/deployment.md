@@ -4,7 +4,7 @@
 
 Use any compatible Linux/Docker host with public HTTPS and DNS control. Idun accounts, Workshop Europa organisation IDs, Hetzner identifiers and Risved credentials are not required. The base Compose deployment is independent of Risved; `compose.risved.yaml` is an optional shared-proxy network attachment. The public image is used unchanged, with one writer and one persistent volume. Do not run multiple PDS replicas against the same SQLite state.
 
-Prepare `.env` and `.env.secrets` as described in the README. Set your own hostname, service name, handle domains and contact. Replace placeholder domains before deployment. Add both `PDS_EMAIL_SMTP_URL` and `PDS_EMAIL_FROM_ADDRESS` to `.env.secrets`; moderation email settings are also configured in pairs. Verify email delivery before user onboarding. Generate an age identity on a separate trusted machine and put only its public recipient in `.env`.
+Prepare `.env` and `.env.secrets` as described in the README. Set your own hostname, service name, handle domains and contact. Replace placeholder domains before deployment. Add both `PDS_EMAIL_SMTP_URL` and `PDS_EMAIL_FROM_ADDRESS` to `.env.secrets`; moderation email settings are also configured in pairs. Verify email delivery before user onboarding. Generate an age identity on a separate trusted machine and put only its public recipient in `.env`. Before enabling backups, follow the signing-key, independent backup ID and monotonic sequence setup in [backup and recovery](backup-restore.md); age recipient encryption alone does not authenticate backup origin.
 
 ## Conventional Compose
 

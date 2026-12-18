@@ -3,8 +3,8 @@
 
 import { describe, expect, test } from 'bun:test'
 import { adminBase } from '../scripts/admin.ts'
-import { parseEnv, serviceUrl, validateHandle } from '../scripts/lib.ts'
-import { validateArchivePaths } from '../scripts/recovery.ts'
+import { image, parseEnv, serviceUrl, validateHandle } from '../scripts/lib.ts'
+import { validateArchivePaths, validateManifest, validateRecoveryConfig } from '../scripts/recovery.ts'
 import { discoverPds } from '../examples/client.ts'
 
 describe('administrative guardrails', () => {
@@ -37,13 +37,29 @@ describe('administrative guardrails', () => {
 })
 
 describe('recovery archive validation', () => {
-  test('accepts complete state and config paths', () => {
+  test('accepts complete state and exact data-only config paths', () => {
     expect(() => validateArchivePaths(['./', './data/account.sqlite', './data/actors/did-plc/store.sqlite', './config/.env.secrets', './manifest.json'])).not.toThrow()
   })
-  test('rejects traversal, absolute and unrelated paths before extraction', () => {
-    for (const path of ['../.ssh/id', '/etc/passwd', './data/../../etc/passwd', './config\\..\\secret', './something-else']) {
+  test('rejects traversal, executable config and unrelated paths before extraction', () => {
+    for (const path of ['../.ssh/id', '/etc/passwd', './data/../../etc/passwd', './config\\..\\secret', './config/compose.yaml', './config/extra.env', './something-else']) {
       expect(() => validateArchivePaths([path])).toThrow()
     }
+  })
+  test('requires the independently selected backup identity and sequence', () => {
+    const manifest = {
+      version: 2, image,
+      createdAt: '2026-12-17T12:00:00.000Z', backupId: '0123456789abcdef0123456789abcdef', sequence: 7,
+      files: { 'data/account.sqlite': 'a'.repeat(64) }
+    }
+    expect(validateManifest(manifest, manifest.backupId, 7)).toEqual(manifest)
+    expect(() => validateManifest(manifest, manifest.backupId, 6)).toThrow()
+    expect(() => validateManifest(manifest, 'f'.repeat(32), 7)).toThrow()
+  })
+  test('allows generated secrets and rejects unknown or malformed values', () => {
+    const generated = ['PDS_ADMIN_PASSWORD', 'PDS_JWT_SECRET', 'PDS_DPOP_SECRET', 'PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX'].map(key => `${key}=${'a'.repeat(64)}`).join('\n')
+    expect(() => validateRecoveryConfig('.env.secrets', `${generated}\nPDS_EMAIL_SMTP_URL=smtps://mail.example.org\nPDS_EMAIL_FROM_ADDRESS=pds@example.org\n`)).not.toThrow()
+    expect(() => validateRecoveryConfig('.env.secrets', `${generated}\nUNTRUSTED_OPTION=value\n`)).toThrow()
+    expect(() => validateRecoveryConfig('.env.secrets', generated.replace('a'.repeat(64), 'short'))).toThrow()
   })
 })
 
