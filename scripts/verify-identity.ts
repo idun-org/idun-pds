@@ -3,7 +3,7 @@
 
 import { resolveTxt } from 'node:dns/promises'
 import { createClient, resolveAccount } from '../examples/client.ts'
-import { config, serviceUrl } from './lib.ts'
+import { boundedResponseText, config, responseBodyLimits, serviceUrl } from './lib.ts'
 
 try {
   const handles = process.argv.slice(2)
@@ -21,7 +21,7 @@ try {
     if (txt.length && (txt.length !== 1 || txt[0] !== `did=${account.did}`)) throw new Error('Conflicting DNS handle record')
     if (process.env.VERIFY_HTTPS === '1') {
       const response = await fetch(`https://${handle}/.well-known/atproto-did`, { redirect: 'error', signal: AbortSignal.timeout(10_000) })
-      if (!response.ok || (await response.text()).trim() !== account.did) throw new Error('HTTPS handle verification failed')
+      if (!response.ok || (await boundedResponseText(response, responseBodyLimits.identity)).trim() !== account.did) throw new Error('HTTPS handle verification failed')
     }
     console.log(JSON.stringify({ ...account, dnsTxt: txt.length ? 'verified' : 'not configured (SDK resolved via HTTPS)' }))
   }
