@@ -32,7 +32,7 @@ The PDS hostname and handle namespaces are independent. One PDS can serve `alice
 - Bun **1.4+** for dependencies, scripts and tests.
 - Docker Engine with Compose **2.30+**, including raw environment-file support.
 - An existing HTTPS reverse proxy such as Caddy, a public hostname and DNS control.
-- `tar`, [age and age-keygen](https://github.com/FiloSottile/age#installation), protected backup storage and an off-host recovery key.
+- `tar`, [age and age-keygen](https://github.com/FiloSottile/age#installation), protected backup storage, an off-host recovery identity, and separate custody for the pinned backup-signing public key and freshness records.
 - SMTP and a monitored operator contact before onboarding users.
 - Node **24+** for the official Node OAuth SDK example and identity checks. Bun still installs packages and runs all package commands; the SDK executes under Node because its protected HTTP transport does not initialize on the tested Bun runtime.
 
@@ -104,7 +104,7 @@ bun run audit:dependencies
 bun run licenses
 ```
 
-The container suite exercises the real pinned image, closed registration, admin authentication, persistence, encrypted cold backup, verified restore into an empty volume, wrong-key/nonempty-target rejection, failure recovery and booting the restored service. It creates no real social accounts or public PLC writes. A local pass does not establish live federation.
+The container suite exercises the real pinned image, closed registration, admin authentication, persistence, signed encrypted cold backup, authenticated restore into an empty volume, forgery/replay/wrong-key/nonempty-target rejection, failure recovery and booting the restored service. It creates no real social accounts or public PLC writes. A local pass does not establish live federation.
 
 CI runs these checks and redacted Gitleaks scans of the working tree and complete Git history. Dependabot checks Bun, GitHub Actions and Compose dependencies. The raw audit still reports an upstream Zod advisory. The examples enforce response resource bounds, and the dependency policy accepts only this graph-pinned, expiring mitigation after security tests pass. See [the assessment](docs/zod-advisory.md); a policy pass is not a clean raw audit. Use `bun run audit:raw` for the unfiltered result.
 

@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'node:net'
@@ -65,7 +65,12 @@ try {
   }
   await exec('age-keygen', ['-o', join(directory, 'identity.key')])
   const recipient = await exec('age-keygen', ['-y', join(directory, 'identity.key')])
-  cfg = { ...parseEnv(await readFile(join(root, '.env.example'), 'utf8')), PDS_HOSTNAME: 'localhost', PDS_SERVICE_HANDLE_DOMAINS: '.test', PDS_HOST_PORT: String(port), COMPOSE_PROJECT_NAME: project, PDS_VOLUME_NAME: sourceVolume, BACKUP_RECIPIENT: recipient, BACKUP_DIRECTORY: join(directory, 'backups') }
+  const signingPrivateKey = join(directory, 'backup-signing-private.pem')
+  const signingPublicKey = join(directory, 'backup-signing-public.pem')
+  const signingOutput = await script('recovery.ts', 'generate-signing-key', signingPrivateKey, signingPublicKey)
+  const backupId = signingOutput.match(/BACKUP_ID=([a-f0-9]{32})/)?.[1]
+  assert.ok(backupId)
+  cfg = { ...parseEnv(await readFile(join(root, '.env.example'), 'utf8')), PDS_HOSTNAME: 'localhost', PDS_SERVICE_HANDLE_DOMAINS: '.test', PDS_HOST_PORT: String(port), COMPOSE_PROJECT_NAME: project, PDS_VOLUME_NAME: sourceVolume, BACKUP_RECIPIENT: recipient, BACKUP_DIRECTORY: join(directory, 'backups'), BACKUP_ID: backupId, BACKUP_SIGNING_PRIVATE_KEY: signingPrivateKey }
   await saveConfig()
   await script('generate-secrets.ts')
   await assert.rejects(() => script('generate-secrets.ts'))
@@ -91,13 +96,28 @@ try {
 
   const backupOutput = await script('recovery.ts', 'backup')
   const archive = backupOutput.match(/Encrypted backup: (.+)/)?.[1]
+  const recoveryRecord = backupOutput.match(/BACKUP_ID=([a-f0-9]{32}) BACKUP_SEQUENCE=([1-9][0-9]*)/)
   assert.ok(archive)
+  assert.equal(recoveryRecord?.[1], backupId)
+  assert.equal(recoveryRecord?.[2], '1')
+  assert.equal((await readFile(`${archive}.sig`)).length > 0, true)
   await waitHealthy()
   await exec('age-keygen', ['-o', join(directory, 'wrong.key')])
-  await assert.rejects(() => script('recovery.ts', 'restore', archive, join(directory, 'wrong.key'), restoredVolume, join(directory, 'wrong-recovery')))
-  await script('recovery.ts', 'restore', archive, join(directory, 'identity.key'), restoredVolume, join(directory, 'recovery'))
+  await assert.rejects(() => script('recovery.ts', 'restore', archive, join(directory, 'wrong.key'), signingPublicKey, backupId, '1', restoredVolume, join(directory, 'wrong-recovery')))
+  const unsignedArchive = join(directory, 'unsigned.tar.gz.age')
+  await copyFile(archive, unsignedArchive)
+  await assert.rejects(() => script('recovery.ts', 'restore', unsignedArchive, join(directory, 'identity.key'), signingPublicKey, backupId, '1', `${project}-unsigned`, join(directory, 'unsigned-recovery')))
+  const forgedArchive = join(directory, 'forged.tar.gz.age')
+  await copyFile(archive, forgedArchive)
+  await copyFile(`${archive}.sig`, `${forgedArchive}.sig`)
+  await writeFile(forgedArchive, 'forged', { flag: 'a' })
+  await assert.rejects(() => script('recovery.ts', 'restore', forgedArchive, join(directory, 'identity.key'), signingPublicKey, backupId, '1', `${project}-forged`, join(directory, 'forged-recovery')))
+  await assert.rejects(() => script('recovery.ts', 'restore', archive, join(directory, 'identity.key'), signingPublicKey, backupId, '2', `${project}-stale`, join(directory, 'stale-recovery')))
+  await script('recovery.ts', 'restore', archive, join(directory, 'identity.key'), signingPublicKey, backupId, '1', restoredVolume, join(directory, 'recovery'))
+  assert.equal(await readFile(join(directory, 'recovery', '.env'), 'utf8'), await readFile(join(directory, '.env'), 'utf8'))
   assert.equal(await readFile(join(directory, 'recovery', '.env.secrets'), 'utf8'), await readFile(join(directory, '.env.secrets'), 'utf8'))
-  await assert.rejects(() => script('recovery.ts', 'restore', archive, join(directory, 'identity.key'), restoredVolume, join(directory, 'another-recovery')))
+  assert.deepEqual((await readdir(join(directory, 'recovery'))).sort(), ['.env', '.env.secrets'])
+  await assert.rejects(() => script('recovery.ts', 'restore', archive, join(directory, 'identity.key'), signingPublicKey, backupId, '1', restoredVolume, join(directory, 'another-recovery')))
 
   // Encryption failure must restart the original PDS and leave no partial archive.
   cfg.BACKUP_RECIPIENT = 'age1invalidrecipient'
@@ -105,7 +125,7 @@ try {
   await assert.rejects(() => script('recovery.ts', 'backup'))
   await waitHealthy()
   assert.equal((await readdir(join(directory, 'backups'))).some(name => name.endsWith('.partial')), false)
-  console.log('PASS: encrypted cold backup, wrong-key rejection, checksum restore, nonempty-volume refusal and failure recovery')
+  console.log('PASS: signed cold backup, forgery/replay rejection, checksum restore, nonempty-volume refusal and failure recovery')
 
   await compose(['down'])
   cfg.PDS_VOLUME_NAME = restoredVolume
