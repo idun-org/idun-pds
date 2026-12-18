@@ -88,14 +88,63 @@ export async function sha256(path: string) {
   return hash.digest('hex')
 }
 
+export const responseBodyLimits = Object.freeze({
+  // A did:plc is tens of bytes; allow whitespace without accepting an open-ended document.
+  identity: 1024,
+  // Administrative list responses can contain 100 accounts, so retain a larger bounded budget.
+  json: 1024 * 1024
+})
+
+export class ResponseBodyLimitError extends Error {
+  constructor() {
+    super('Response body exceeds the permitted size')
+    this.name = 'ResponseBodyLimitError'
+  }
+}
+
+export async function boundedResponseText(response: Response, maxBytes: number) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new TypeError('Response byte limit must be a non-negative safe integer')
+  const declared = response.headers.get('content-length')
+  if (declared !== null) {
+    const declaredBytes = Number(declared)
+    if (!/^[0-9]+$/.test(declared) || !Number.isSafeInteger(declaredBytes) || declaredBytes > maxBytes) {
+      try { await response.body?.cancel() } catch {}
+      throw new ResponseBodyLimitError()
+    }
+  }
+  if (!response.body) return ''
+
+  const reader = response.body.getReader()
+  const buffer = new Uint8Array(maxBytes)
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (size + value.byteLength > maxBytes) throw new ResponseBodyLimitError()
+      buffer.set(value, size)
+      size += value.byteLength
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {})
+    throw error
+  } finally {
+    reader.releaseLock()
+  }
+  return new TextDecoder().decode(buffer.subarray(0, size))
+}
+
 export async function jsonRequest(url: URL, init: RequestInit = {}) {
   const response = await fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(30_000) })
   if (!response.ok) {
     // Never print server-provided messages or request bodies (may contain credentials).
     let code = 'RequestFailed'
-    try { code = String((await response.json()).error).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 80) } catch {}
+    try {
+      const text = await boundedResponseText(response, responseBodyLimits.json)
+      code = String(JSON.parse(text).error).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 80)
+    } catch {}
     throw new Error(`PDS request failed: HTTP ${response.status} ${code}`)
   }
-  const text = await response.text()
+  const text = await boundedResponseText(response, responseBodyLimits.json)
   return text ? JSON.parse(text) : undefined
 }
