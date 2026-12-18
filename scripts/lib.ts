@@ -53,17 +53,46 @@ export function validateHandle(handle: string, domains: string[]) {
   return handle
 }
 
-export async function run(command: string, args: string[], input?: string) {
+export type RunOptions = { maxOutputBytes?: number, signal?: AbortSignal }
+
+const defaultMaxOutputBytes = 16 * 1024 * 1024
+
+export async function run(command: string, args: string[], input?: string, options: RunOptions = {}) {
+  const maxOutputBytes = options.maxOutputBytes ?? defaultMaxOutputBytes
+  if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes <= 0) throw new Error('Invalid command output limit')
   return await new Promise<string>((resolvePromise, reject) => {
     const child = spawn(command, args, { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] })
     let output = ''
+    let outputBytes = 0
+    let settled = false
+    const finish = (error?: Error, value?: string) => {
+      if (settled) return
+      settled = true
+      options.signal?.removeEventListener('abort', abort)
+      if (error) reject(error)
+      else resolvePromise(value!)
+    }
+    const stop = (error: Error) => {
+      if (settled) return
+      child.kill('SIGKILL')
+      finish(error)
+    }
+    const abort = () => stop(new Error(`${command} exceeded the operation time limit`))
     // Command stderr is intentionally suppressed: Docker/HTTP tools may expose secrets.
-    child.stdout.on('data', data => { output += data })
+    child.stdout.on('data', data => {
+      outputBytes += data.length
+      if (outputBytes > maxOutputBytes) stop(new Error(`${command} output exceeded ${maxOutputBytes} bytes`))
+      else output += data
+    })
     child.stderr.resume()
-    child.on('error', () => reject(new Error(`${command} could not start`)))
-    child.on('close', code => code === 0 ? resolvePromise(output.trim()) : reject(new Error(`${command} failed (exit ${code})`)))
+    child.on('error', () => finish(new Error(`${command} could not start`)))
+    child.on('close', code => code === 0 ? finish(undefined, output.trim()) : finish(new Error(`${command} failed (exit ${code})`)))
     child.stdin.on('error', () => {})
-    child.stdin.end(input)
+    if (options.signal?.aborted) abort()
+    else {
+      options.signal?.addEventListener('abort', abort, { once: true })
+      child.stdin.end(input)
+    }
   })
 }
 
@@ -82,9 +111,9 @@ export async function privateDirectory(path: string) {
   await chmod(path, 0o700)
 }
 
-export async function sha256(path: string) {
+export async function sha256(path: string, signal?: AbortSignal) {
   const hash = createHash('sha256')
-  for await (const chunk of createReadStream(path)) hash.update(chunk)
+  for await (const chunk of createReadStream(path, { signal })) hash.update(chunk)
   return hash.digest('hex')
 }
 
